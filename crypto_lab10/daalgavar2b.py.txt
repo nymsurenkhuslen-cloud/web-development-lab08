@@ -1,0 +1,93 @@
+import random
+
+
+def egcd(a, b):
+    if b == 0:
+        return a, 1, 0
+    g, x1, y1 = egcd(b, a % b)
+    return g, y1, x1 - (a // b) * y1
+
+
+def mod_inv(a, m):
+    g, x, _ = egcd(a, m)
+    if g != 1:
+        raise ValueError("No modular inverse")
+    return x % m
+
+
+def is_prime(n, rounds=12):
+    if n < 2:
+        return False
+    if n in (2, 3):
+        return True
+    if n % 2 == 0:
+        return False
+    r, d = 0, n - 1
+    while d % 2 == 0:
+        r += 1
+        d //= 2
+    for _ in range(rounds):
+        a = random.randrange(2, n - 1)
+        x = pow(a, d, n)
+        if x == 1 or x == n - 1:
+            continue
+        for _ in range(r - 1):
+            x = pow(x, 2, n)
+            if x == n - 1:
+                break
+        else:
+            return False
+    return True
+
+
+def gen_prime(bits=80):
+    while True:
+        cand = random.getrandbits(bits) | (1 << (bits - 1)) | 1
+        if is_prime(cand):
+            return cand
+
+
+def keygen(q, alpha, x=None):
+    if x is None:
+        x = random.randint(2, q - 2)
+    return (q, alpha, pow(alpha, x, q)), (q, x)
+
+
+def encrypt(m, pub, k=None):
+    q, alpha, y = pub
+    if m >= q:
+        raise ValueError("m must be < q")
+    if k is None:
+        k = random.randint(2, q - 2)
+    return pow(alpha, k, q), (m * pow(y, k, q)) % q
+
+
+def decrypt(c, priv):
+    q, x = priv
+    c1, c2 = c
+    return (c2 * mod_inv(pow(c1, x, q), q)) % q
+
+
+def to_int(s):
+    return int.from_bytes(s.encode("utf-8"), "big")
+
+
+def to_str(val):
+    return val.to_bytes(max(1, (val.bit_length() + 7) // 8), "big").decode("utf-8")
+
+
+if __name__ == "__main__":
+    pub_a, priv_a = (71, 7, 3), (71, 26)
+    print("2.A.1:", encrypt(30, pub_a, k=2), "dec:", decrypt((49, 57), priv_a))
+    print("2.A.3 dec:", decrypt((47, 10), priv_a))
+
+    m_int = to_int("MUST SICT")
+    q_big = gen_prime(80)
+    pub_b, priv_b = keygen(q_big, 2, x=123456789)
+    ct_b = encrypt(m_int, pub_b, k=987654321)
+    print("MUST SICT:", to_str(decrypt(ct_b, priv_b)))
+
+    c1a, c2a = encrypt(5, pub_a, k=4)
+    c1b, c2b = encrypt(7, pub_a, k=9)
+    prod = ((c1a * c1b) % 71, (c2a * c2b) % 71)
+    print("Homomorphic:", decrypt(prod, priv_a), "expected:", (5 * 7) % 71)

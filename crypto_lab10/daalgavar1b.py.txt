@@ -1,0 +1,34 @@
+def prime_factors(n):
+    factors = set()
+    d = 2
+    while d * d <= n:
+        while n % d == 0:
+            factors.add(d)
+            n //= d
+        d += 1
+    if n > 1:
+        factors.add(n)
+    return factors
+
+
+def is_primitive_root(g, q):
+    if g <= 1 or g >= q:
+        return False
+    phi = q - 1
+    for p in prime_factors(phi):
+        if pow(g, phi // p, q) == 1:
+            return False
+    return True
+
+
+def dh_mitm(q, alpha, xa, xb, xd1, xd2):
+    ya, yb = pow(alpha, xa, q), pow(alpha, xb, q)
+    yd1, yd2 = pow(alpha, xd1, q), pow(alpha, xd2, q)
+    k_normal = pow(yb, xa, q)
+    k2 = (pow(yd2, xa, q), pow(ya, xd2, q))
+    k1 = (pow(yd1, xb, q), pow(yb, xd1, q))
+    return is_primitive_root(alpha, q), ya, yb, k_normal, yd1, yd2, k2, k1
+
+
+if __name__ == "__main__":
+    print(dh_mitm(71, 7, 5, 12, 3, 8))

@@ -1,0 +1,55 @@
+def inv_p(n, p):
+    return pow(n % p, -1, p)
+
+
+def ec_add(P, Q, a, p):
+    if P is None:
+        return Q
+    if Q is None:
+        return P
+    x1, y1 = P
+    x2, y2 = Q
+    if x1 == x2 and (y1 + y2) % p == 0:
+        return None
+    if P == Q:
+        lam = ((3 * x1 * x1 + a) * inv_p(2 * y1, p)) % p
+    else:
+        lam = ((y2 - y1) * inv_p(x2 - x1, p)) % p
+    x3 = (lam * lam - x1 - x2) % p
+    y3 = (lam * (x1 - x3) - y1) % p
+    return (x3, y3)
+
+
+def ec_mul(k, P, a, p):
+    res = None
+    cur = P
+    while k > 0:
+        if k & 1:
+            res = ec_add(res, cur, a, p)
+        cur = ec_add(cur, cur, a, p)
+        k >>= 1
+    return res
+
+
+def ec_keygen(n_priv, G, a, p):
+    return ec_mul(n_priv, G, a, p), n_priv
+
+
+def ec_encrypt(M, G, H, k, a, p):
+    return ec_mul(k, G, a, p), ec_add(M, ec_mul(k, H, a, p), a, p)
+
+
+def ec_decrypt(C1, C2, n_priv, a, p):
+    S = ec_mul(n_priv, C1, a, p)
+    if S is None:
+        return C2
+    return ec_add(C2, (S[0], (-S[1]) % p), a, p)
+
+
+if __name__ == "__main__":
+    a, b, p = 1, 1, 23
+    G, Q = (3, 10), (9, 7)
+    print("P+Q:", ec_add(G, Q, a, p), "2P:", ec_mul(2, G, a, p), "4P:", ec_mul(4, G, a, p))
+    H, n_priv = ec_keygen(5, G, a, p)
+    c1, c2 = ec_encrypt(Q, G, H, 4, a, p)
+    print("EC-ElGamal:", (c1, c2), "dec:", ec_decrypt(c1, c2, n_priv, a, p))

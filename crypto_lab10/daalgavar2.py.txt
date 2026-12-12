@@ -1,0 +1,9 @@
+text = "test123".encode()
+key = [0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0xDE]
+
+enc = bytes([text[i] ^ key[i % len(key)] for i in range(len(text))])
+dec = bytes([enc[i] ^ key[i % len(key)] for i in range(len(enc))])
+
+print("Plaintext :", text)
+print("Enc (hex) :", enc.hex())
+print("Decrypted :", dec.decode())

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Лаб 8 — Фото цомог (Tailwind)</title>
+  <link href="./dist/output.css" rel="stylesheet">
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors">
+  <header class="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+      <a href="#" class="text-lg font-bold tracking-tight">Фото цомог</a>
+      <nav class="flex items-center gap-6 text-sm font-medium">
+        <a href="#gallery" class="hover:text-brand">Цомог</a>
+        <a href="#submit-form" class="hover:text-brand">Зураг нэмэх</a>
+      </nav>
+      <button id="tailwindThemeBtn" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-sm">
+        Dark Mode
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-10">
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+      <div>
+        <h1 class="text-2xl font-bold">Лаб 6 Фото Цомог — Tailwind CSS</h1>
+        <p class="text-sm text-slate-600 dark:text-slate-400">@tailwindcss/cli build, @custom-variant dark болон --color-brand</p>
+      </div>
+      <a href="#submit-form" class="px-4 py-2 rounded-lg bg-brand hover:bg-brand-hover text-white text-sm font-medium transition-colors">
+        Шинэ зураг илгээх
+      </a>
+    </div>
+
+    <section id="gallery" class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+      <article class="rounded-xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <img src="https://picsum.photos/seed/lab8-1/600/400" alt="Өглөөний уулс" class="w-full h-48 object-cover">
+        <div class="p-5">
+          <h2 class="text-lg font-semibold mb-1">01 — Өглөөний уулс</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400">Нар мандах үеийн уулын бэлийн байгалийн зураг.</p>
+        </div>
+      </article>
+
+      <article class="rounded-xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <img src="https://picsum.photos/seed/lab8-2/600/400" alt="Хангайн нуруу" class="w-full h-48 object-cover">
+        <div class="p-5">
+          <h2 class="text-lg font-semibold mb-1">02 — Хангайн нуруу</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400">Монгол орны төв хэсгийн ой мод, нугын төрх.</p>
+        </div>
+      </article>
+
+      <article class="rounded-xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <img src="https://picsum.photos/seed/lab8-3/600/400" alt="Говийн мандал" class="w-full h-48 object-cover">
+        <div class="p-5">
+          <h2 class="text-lg font-semibold mb-1">03 — Говийн мандал</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400">Нар жаргах үеийн элсэн манхан болон уудам тал.</p>
+        </div>
+      </article>
+    </section>
+
+    <section id="submit-form" class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+      <h2 class="text-xl font-semibold mb-4">Зургийн мэдээлэл илгээх</h2>
+      <form id="twForm" class="space-y-4" novalidate>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label for="twTitle" class="block text-sm font-medium mb-1">Зургийн нэр</label>
+            <input id="twTitle" type="text" required class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm">
+          </div>
+          <div>
+            <label for="twEmail" class="block text-sm font-medium mb-1">Холбоо барих имэйл</label>
+            <input id="twEmail" type="email" required class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm">
+          </div>
+        </div>
+        <div>
+          <label for="twDesc" class="block text-sm font-medium mb-1">Тайлбар</label>
+          <textarea id="twDesc" rows="3" required class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent px-3 py-2 text-sm"></textarea>
+        </div>
+        <p id="twMsg" class="text-sm text-rose-600 hidden">Бүх талбарыг зөв бөглөнө үү.</p>
+        <button type="submit" class="px-4 py-2 rounded-lg bg-brand hover:bg-brand-hover text-white text-sm font-medium transition-colors">
+          Илгээх
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const btn = document.getElementById('tailwindThemeBtn');
+    btn.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      btn.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+    });
+
+    const twForm = document.getElementById('twForm');
+    const twMsg = document.getElementById('twMsg');
+    twForm.addEventListener('submit', (e) => {
+      if (!twForm.checkValidity()) {
+        e.preventDefault();
+        twMsg.classList.remove('hidden');
+      } else {
+        e.preventDefault();
+        twMsg.classList.add('hidden');
+        alert('Мэдээлэл амжилттай шалгагдлаа.');
+      }
+    });
+  </script>
+</body>
+</html>

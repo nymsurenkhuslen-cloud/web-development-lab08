@@ -1,0 +1,49 @@
+import math
+
+
+def egcd(a, b):
+    if b == 0:
+        return a, 1, 0
+    g, x1, y1 = egcd(b, a % b)
+    return g, y1, x1 - (a // b) * y1
+
+
+def modinv(e, phi):
+    g, x, _ = egcd(e, phi)
+    if g != 1:
+        raise ValueError("Урвуу тоо олдохгүй")
+    return x % phi
+
+
+def fast_pow(base, exp, mod):
+    res = 1
+    base %= mod
+    while exp > 0:
+        if exp % 2 == 1:
+            res = (res * base) % mod
+        base = (base * base) % mod
+        exp //= 2
+    return res
+
+
+def run_rsa_demo(p, q, e, msg):
+    n = p * q
+    phi = (p - 1) * (q - 1)
+    d = modinv(e, phi)
+    cipher = fast_pow(msg, e, n)
+    decrypted = fast_pow(cipher, d, n)
+
+    print(f"=== p={p}, q={q}, e={e}, msg={msg} ===")
+    print(f"n = {n}, phi(n) = {phi}, d = {d}")
+    print(f"Public key (e, n) = ({e}, {n}), Private key (d, n) = ({d}, {n})")
+    print(f"88^7 mod 187 шалгалт (хурдан зэрэглэлт): {fast_pow(88, 7, 187)}")
+    print(f"Ciphertext C = {cipher}")
+    print(f"Decrypted M  = {decrypted}\n")
+
+
+if __name__ == "__main__":
+    # 1-р туршилт: Лабораторийн жишээ
+    run_rsa_demo(17, 11, 7, 88)
+
+    # 2-р туршилт: Нэмэлт шалгалт
+    run_rsa_demo(61, 53, 17, 65)

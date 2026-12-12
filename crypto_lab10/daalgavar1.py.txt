@@ -1,0 +1,34 @@
+def lcg(a: int, c: int, m: int, x0: int, count: int) -> list[int]:
+    """Шугаман конгруэнт генератор (LCG)."""
+    x = x0
+    seq = []
+    for _ in range(count):
+        x = (a * x + c) % m
+        seq.append(x)
+    return seq
+
+
+def bbs(p: int, q: int, s: int, count: int) -> list[tuple[int, int, int]]:
+    """Blum, Blum, Shub (BBS) генератор: (i, X_i, B_i) буцаана."""
+    if p % 4 != 3 or q % 4 != 3:
+        raise ValueError("p болон q нь (mod 4) == 3 нөхцөлийг хангах анхны тоонууд байх ёстой.")
+    n = p * q
+    x = (s * s) % n
+    results = [(0, x, x % 2)]
+    for i in range(1, count + 1):
+        x = (x * x) % n
+        b = x % 2
+        results.append((i, x, b))
+    return results
+
+
+if __name__ == "__main__":
+    # PDF дээрх LCG жишээ: a=7, c=0, m=32, X0=1
+    lcg_out = lcg(a=7, c=0, m=32, x0=1, count=5)
+    print("LCG гаралт (X1..X5):", lcg_out)
+
+    # PDF дээрх BBS жишээ: n = 192649 = 383 * 503, s = 101355
+    bbs_out = bbs(p=383, q=503, s=101355, count=20)
+    print("\nBBS хүснэгт (i, X_i, B_i):")
+    for row in bbs_out:
+        print(f"i={row[0]:2d} | X_i={row[1]:6d} | B_i={row[2]}")
